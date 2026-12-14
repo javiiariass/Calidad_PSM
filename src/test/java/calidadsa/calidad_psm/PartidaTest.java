@@ -103,4 +103,29 @@ class PartidaTest {
         assertEquals("_ _ _ _", partida.getPalabraOculta());
         assertEquals(0, partida.getIntentosFallidos());
     }
+
+    @Test
+    void incrementaIntentosFallidosAlFallarInclusoSiSeRepiteEnV1() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('z'));
+        assertEquals(1, partida.getIntentosFallidos());
+        assertEquals(5, partida.getIntentosRestantes());
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('z'));
+        assertEquals(2, partida.getIntentosFallidos());
+        assertEquals(4, partida.getIntentosRestantes());
+    }
+
+    @Test
+    void alcanzaElMaximoDeSeisIntentosFallidosYDejaCeroRestantes() {
+        Partida partida = new Partida("SOL");
+
+        for (char c : new char[]{'a', 'b', 'c', 'd', 'e', 'f'}) {
+            assertEquals(ResultadoIntento.FALLO, partida.probarLetra(c));
+        }
+
+        assertEquals(Partida.MAX_INTENTOS, partida.getIntentosFallidos());
+        assertEquals(0, partida.getIntentosRestantes());
+    }
 }
