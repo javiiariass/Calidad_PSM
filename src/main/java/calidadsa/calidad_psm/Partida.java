@@ -31,6 +31,27 @@ public class Partida {
         return normalizada;
     }
 
+    public ResultadoIntento probarLetra(char letra) {
+        char letraNormalizada = Character.toUpperCase(letra);
+        if (!esLetraValida(letraNormalizada)) {
+            return ResultadoIntento.ENTRADA_INVALIDA;
+        }
+
+        boolean acertada = false;
+        for (int i = 0; i < palabraSecreta.length(); i++) {
+            if (palabraSecreta.charAt(i) == letraNormalizada) {
+                progreso[i] = letraNormalizada;
+                acertada = true;
+            }
+        }
+
+        return acertada ? ResultadoIntento.ACIERTO : ResultadoIntento.FALLO;
+    }
+
+    private static boolean esLetraValida(char c) {
+        return (c >= 'A' && c <= 'Z') || c == 'Ñ';
+    }
+
     public String getPalabraOculta() {
         StringBuilder sb = new StringBuilder(progreso.length * 2 - 1);
         for (int i = 0; i < progreso.length; i++) {
