@@ -138,4 +138,33 @@ class PartidaTest {
         assertTrue(partida.estaTerminada());
         assertThrows(IllegalStateException.class, () -> partida.probarLetra('g'));
     }
+
+    @Test
+    void ganaAlDescubrirTodasLasLetrasYBloqueaNuevosIntentos() {
+        Partida partida = new Partida("SOL");
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('s'));
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('o'));
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
+        assertFalse(partida.estaTerminada());
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('l'));
+        assertEquals("S O L", partida.getPalabraOculta());
+        assertEquals(EstadoPartida.GANADA, partida.getEstado());
+        assertTrue(partida.estaTerminada());
+        assertThrows(IllegalStateException.class, () -> partida.probarLetra('a'));
+    }
+
+    @Test
+    void ganaAlCompletarPalabraConLetrasRepetidas() {
+        Partida partida = new Partida("ALA");
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('a'));
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('l'));
+        assertEquals("A L A", partida.getPalabraOculta());
+        assertEquals(EstadoPartida.GANADA, partida.getEstado());
+        assertTrue(partida.estaTerminada());
+    }
 }

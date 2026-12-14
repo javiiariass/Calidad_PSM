@@ -1,16 +1,17 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package calidadsa.calidad_psm;
 
-/**
- *
- * @author javi
- */
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
+
 public class Calidad_PSM {
 
+    @SuppressWarnings("java:S106")
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        BancoPalabras banco = new BancoPalabras();
+        Partida partida = new Partida(banco.seleccionarPalabra());
+        try (Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8)) {
+            JuegoConsola juego = new JuegoConsola(entrada, System.out);
+            juego.jugarPartida(partida);
+        }
     }
 }
