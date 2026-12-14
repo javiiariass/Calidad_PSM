@@ -47,11 +47,18 @@ jobs:
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-m2
 
-      - name: Run tests, verify coverage and analyze with SonarCloud
+      - name: Build, test and verify coverage
+        run: mvn -B verify
+
+      - name: Analyze with SonarCloud
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >-
-          mvn -B verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dsonar.organization=javiiariass
-          -Dsonar.projectKey=javiiariass_Calidad_PSM
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+              -Dsonar.organization=javiiariass \
+              -Dsonar.projectKey=javiiariass_Calidad_PSM
+          else
+            echo "SONAR_TOKEN no disponible; se omite el análisis de SonarCloud."
+          fi
