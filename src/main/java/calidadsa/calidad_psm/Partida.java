@@ -1,0 +1,60 @@
+package calidadsa.calidad_psm;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+public class Partida {
+
+    public static final int MAX_INTENTOS = 6;
+
+    private final String palabraSecreta;
+    private final char[] progreso;
+    private int intentosFallidos;
+    private EstadoPartida estado;
+
+    public Partida(String palabraSecreta) {
+        if (palabraSecreta == null) {
+            throw new IllegalArgumentException("La palabra secreta no puede ser nula.");
+        }
+        String normalizada = palabraSecreta.trim().toUpperCase(Locale.ROOT);
+        if (!normalizada.matches("[A-ZÑ]+")) {
+            throw new IllegalArgumentException("La palabra secreta solo puede contener letras A-Z o Ñ.");
+        }
+        this.palabraSecreta = normalizada;
+        this.progreso = new char[normalizada.length()];
+        Arrays.fill(this.progreso, '_');
+        this.intentosFallidos = 0;
+        this.estado = EstadoPartida.EN_CURSO;
+    }
+
+    public String getPalabraOculta() {
+        StringBuilder sb = new StringBuilder(progreso.length * 2 - 1);
+        for (int i = 0; i < progreso.length; i++) {
+            if (i > 0) {
+                sb.append(' ');
+            }
+            sb.append(progreso[i]);
+        }
+        return sb.toString();
+    }
+
+    public String getPalabraSecreta() {
+        return palabraSecreta;
+    }
+
+    public int getIntentosFallidos() {
+        return intentosFallidos;
+    }
+
+    public int getIntentosRestantes() {
+        return MAX_INTENTOS - intentosFallidos;
+    }
+
+    public EstadoPartida getEstado() {
+        return estado;
+    }
+
+    public boolean estaTerminada() {
+        return estado != EstadoPartida.EN_CURSO;
+    }
+}
