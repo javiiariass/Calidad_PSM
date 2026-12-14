@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PartidaTest {
 
@@ -121,12 +122,20 @@ class PartidaTest {
     void alcanzaElMaximoDeSeisIntentosFallidosYDejaCeroRestantes() {
         Partida partida = new Partida("SOL");
 
-        for (char c : new char[]{'a', 'b', 'c', 'd', 'e', 'f'}) {
+        for (char c : new char[]{'a', 'b', 'c', 'd', 'e'}) {
             assertEquals(ResultadoIntento.FALLO, partida.probarLetra(c));
         }
 
+        assertEquals(5, partida.getIntentosFallidos());
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
+        assertFalse(partida.estaTerminada());
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('f'));
+
         assertEquals(Partida.MAX_INTENTOS, partida.getIntentosFallidos());
         assertEquals(0, partida.getIntentosRestantes());
+        assertEquals(EstadoPartida.PERDIDA, partida.getEstado());
+        assertTrue(partida.estaTerminada());
         assertThrows(IllegalStateException.class, () -> partida.probarLetra('g'));
     }
 }
