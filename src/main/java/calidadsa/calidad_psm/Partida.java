@@ -32,12 +32,24 @@ public class Partida {
     }
 
     public ResultadoIntento probarLetra(char letra) {
+        if (estaTerminada()) {
+            throw new IllegalStateException("No se pueden probar más letras tras finalizar la partida.");
+        }
+
         char letraNormalizada = Character.toUpperCase(letra);
         if (!esLetraValida(letraNormalizada)) {
             return ResultadoIntento.ENTRADA_INVALIDA;
         }
 
-        return revelarLetra(letraNormalizada) ? ResultadoIntento.ACIERTO : ResultadoIntento.FALLO;
+        if (revelarLetra(letraNormalizada)) {
+            return ResultadoIntento.ACIERTO;
+        }
+
+        intentosFallidos++;
+        if (intentosFallidos >= MAX_INTENTOS) {
+            estado = EstadoPartida.PERDIDA;
+        }
+        return ResultadoIntento.FALLO;
     }
 
     private boolean revelarLetra(char letraNormalizada) {

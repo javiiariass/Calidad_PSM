@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PartidaTest {
 
@@ -102,5 +103,39 @@ class PartidaTest {
         assertEquals(ResultadoIntento.ENTRADA_INVALIDA, partida.probarLetra('á'));
         assertEquals("_ _ _ _", partida.getPalabraOculta());
         assertEquals(0, partida.getIntentosFallidos());
+    }
+
+    @Test
+    void incrementaIntentosFallidosAlFallarInclusoSiSeRepiteEnV1() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('z'));
+        assertEquals(1, partida.getIntentosFallidos());
+        assertEquals(5, partida.getIntentosRestantes());
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('z'));
+        assertEquals(2, partida.getIntentosFallidos());
+        assertEquals(4, partida.getIntentosRestantes());
+    }
+
+    @Test
+    void alcanzaElMaximoDeSeisIntentosFallidosYDejaCeroRestantes() {
+        Partida partida = new Partida("SOL");
+
+        for (char c : new char[]{'a', 'b', 'c', 'd', 'e'}) {
+            assertEquals(ResultadoIntento.FALLO, partida.probarLetra(c));
+        }
+
+        assertEquals(5, partida.getIntentosFallidos());
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
+        assertFalse(partida.estaTerminada());
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('f'));
+
+        assertEquals(Partida.MAX_INTENTOS, partida.getIntentosFallidos());
+        assertEquals(0, partida.getIntentosRestantes());
+        assertEquals(EstadoPartida.PERDIDA, partida.getEstado());
+        assertTrue(partida.estaTerminada());
+        assertThrows(IllegalStateException.class, () -> partida.probarLetra('g'));
     }
 }
