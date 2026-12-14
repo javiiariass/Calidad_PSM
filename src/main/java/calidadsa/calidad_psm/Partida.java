@@ -37,7 +37,12 @@ public class Partida {
             return ResultadoIntento.ENTRADA_INVALIDA;
         }
 
-        return revelarLetra(letraNormalizada) ? ResultadoIntento.ACIERTO : ResultadoIntento.FALLO;
+        if (revelarLetra(letraNormalizada)) {
+            return ResultadoIntento.ACIERTO;
+        }
+
+        intentosFallidos++;
+        return ResultadoIntento.FALLO;
     }
 
     private boolean revelarLetra(char letraNormalizada) {
