@@ -37,6 +37,10 @@ public class Partida {
             return ResultadoIntento.ENTRADA_INVALIDA;
         }
 
+        return revelarLetra(letraNormalizada) ? ResultadoIntento.ACIERTO : ResultadoIntento.FALLO;
+    }
+
+    private boolean revelarLetra(char letraNormalizada) {
         boolean acertada = false;
         for (int i = 0; i < palabraSecreta.length(); i++) {
             if (palabraSecreta.charAt(i) == letraNormalizada) {
@@ -44,8 +48,7 @@ public class Partida {
                 acertada = true;
             }
         }
-
-        return acertada ? ResultadoIntento.ACIERTO : ResultadoIntento.FALLO;
+        return acertada;
     }
 
     private static boolean esLetraValida(char c) {

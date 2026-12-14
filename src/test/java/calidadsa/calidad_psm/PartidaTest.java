@@ -66,10 +66,13 @@ class PartidaTest {
 
     @Test
     void aceptaLetraEnieEnMinusculaYMayuscula() {
-        Partida partida = new Partida("DISEÑO");
+        Partida partidaMinuscula = new Partida("DISEÑO");
+        assertEquals(ResultadoIntento.ACIERTO, partidaMinuscula.probarLetra('ñ'));
+        assertEquals("_ _ _ _ Ñ _", partidaMinuscula.getPalabraOculta());
 
-        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('ñ'));
-        assertEquals("_ _ _ _ Ñ _", partida.getPalabraOculta());
+        Partida partidaMayuscula = new Partida("DISEÑO");
+        assertEquals(ResultadoIntento.ACIERTO, partidaMayuscula.probarLetra('Ñ'));
+        assertEquals("_ _ _ _ Ñ _", partidaMayuscula.getPalabraOculta());
     }
 
     @Test
