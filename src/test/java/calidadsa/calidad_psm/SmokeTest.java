@@ -1,25 +1,32 @@
 package calidadsa.calidad_psm;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SmokeTest {
 
     @Test
-    void mainMuestraSalidaInicial() {
+    void mainIniciaPartidaYMuestraEstadoInicialPorConsola() {
+        InputStream entradaOriginal = System.in;
         PrintStream salidaOriginal = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         try {
+            System.setIn(new ByteArrayInputStream(new byte[0]));
             System.setOut(new PrintStream(buffer, true, StandardCharsets.UTF_8));
             Calidad_PSM.main(new String[0]);
         } finally {
+            System.setIn(entradaOriginal);
             System.setOut(salidaOriginal);
         }
 
-        assertEquals("Hello World!", buffer.toString(StandardCharsets.UTF_8).trim());
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+        assertTrue(salida.contains("Palabra: _"));
+        assertTrue(salida.contains("Intentos restantes: 6"));
     }
 }
