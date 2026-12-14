@@ -44,4 +44,63 @@ class PartidaTest {
         assertThrows(IllegalArgumentException.class, () -> new Partida("JAVA 1"));
         assertThrows(IllegalArgumentException.class, () -> new Partida("CAFÉ"));
     }
+
+    @Test
+    void revelaLetraAcertadaEnTodasSusPosiciones() {
+        Partida partida = new Partida("AHORCADO");
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('a'));
+        assertEquals("A _ _ _ _ A _ _", partida.getPalabraOculta());
+        assertEquals(0, partida.getIntentosFallidos());
+    }
+
+    @Test
+    void revelaVariasLetrasAcertadasAcumulandoProgreso() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('J'));
+        assertEquals("J _ _ _", partida.getPalabraOculta());
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('a'));
+        assertEquals("J A _ A", partida.getPalabraOculta());
+    }
+
+    @Test
+    void aceptaLetraEnieEnMinusculaYMayuscula() {
+        Partida partidaMinuscula = new Partida("DISEÑO");
+        assertEquals(ResultadoIntento.ACIERTO, partidaMinuscula.probarLetra('ñ'));
+        assertEquals("_ _ _ _ Ñ _", partidaMinuscula.getPalabraOculta());
+
+        Partida partidaMayuscula = new Partida("DISEÑO");
+        assertEquals(ResultadoIntento.ACIERTO, partidaMayuscula.probarLetra('Ñ'));
+        assertEquals("_ _ _ _ Ñ _", partidaMayuscula.getPalabraOculta());
+    }
+
+    @Test
+    void repetirLetraYaAcertadaDevuelveAciertoSinAlterarProgreso() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('a'));
+        assertEquals(ResultadoIntento.ACIERTO, partida.probarLetra('A'));
+        assertEquals("_ A _ A", partida.getPalabraOculta());
+        assertEquals(0, partida.getIntentosFallidos());
+    }
+
+    @Test
+    void devuelveFalloSiLaLetraNoEstaEnLaPalabra() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.FALLO, partida.probarLetra('z'));
+        assertEquals("_ _ _ _", partida.getPalabraOculta());
+    }
+
+    @Test
+    void rechazaCaracterNoAlfabeticoOConTildeSinAlterarProgreso() {
+        Partida partida = new Partida("JAVA");
+
+        assertEquals(ResultadoIntento.ENTRADA_INVALIDA, partida.probarLetra('5'));
+        assertEquals(ResultadoIntento.ENTRADA_INVALIDA, partida.probarLetra(' '));
+        assertEquals(ResultadoIntento.ENTRADA_INVALIDA, partida.probarLetra('á'));
+        assertEquals("_ _ _ _", partida.getPalabraOculta());
+        assertEquals(0, partida.getIntentosFallidos());
+    }
 }
