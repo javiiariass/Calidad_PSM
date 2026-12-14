@@ -1,0 +1,95 @@
+name: Release automática
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, verify and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 21
+          distribution: 'zulu'
+
+      - name: Cache Maven packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-m2
+
+      - name: Build, test and verify coverage
+        run: mvn -B verify
+
+      - name: Publish GitHub Release with JAR and measurement resources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          jars=(target/Calidad_PSM-*.jar)
+          if [ "${#jars[@]}" -eq 0 ]; then
+            echo "::error::No se encontró el artefacto JAR en target/."
+            exit 1
+          fi
+
+          pdash_files=(resources/pdash*.zip)
+          if [ "${#pdash_files[@]}" -eq 0 ]; then
+            echo "::error::No se encontró ningún respaldo resources/pdash*.zip para adjuntar a la release."
+            exit 1
+          fi
+
+          assets=("${jars[@]}")
+          for file in resources/*; do
+            if [ -f "$file" ]; then
+              assets+=("$file")
+            fi
+          done
+
+          release_notes=$(cat <<'EOF'
+          ## Compilación y ejecución (Java 21 + Maven)
+
+          ```bash
+          ./mvnw compile
+          ./mvnw exec:java
+          ```
+
+          Para ejecutar tests unitarios y comprobar cobertura (JaCoCo >= 80%):
+
+          ```bash
+          ./mvnw verify
+          ```
+
+          También puede ejecutarse directamente desde el JAR adjunto:
+
+          ```bash
+          java -cp Calidad_PSM-*.jar calidadsa.calidad_psm.Calidad_PSM
+          ```
+
+          ## Evidencias y archivos adjuntos
+          Esta release incluye el JAR compilado y los archivos de medición/informes contenidos en `resources/` en el snapshot de esta etiqueta (incluyendo el respaldo `pdash*.zip` de Process Dashboard).
+          EOF
+          )
+
+          gh release create "$TAG_NAME" \
+            --verify-tag \
+            --title "Release $TAG_NAME" \
+            --generate-notes \
+            --notes "$release_notes" \
+            "${assets[@]}"
