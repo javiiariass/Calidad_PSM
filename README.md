@@ -23,7 +23,7 @@ Aplicación Java de consola del **juego del ahorcado**, desarrollada en dos incr
 - **E1 (Plan de Medición PSM):** [docs/E1_Plan_de_Medicion_PSM.md](docs/E1_Plan_de_Medicion_PSM.md)
 - **Requisitos v1.0:** [docs/Requisitos_v1.0.md](docs/Requisitos_v1.0.md)
 - **Diseño técnico v1.0:** [docs/Diseno_v1.0.md](docs/Diseno_v1.0.md)
-- **E2 (Incremento 1 `v1.0` e informe intermedio):** *(próximamente: enlace a documentación y Release `v1.0`)*
+- **E2 (Incremento 1 `v1.0` e informe intermedio):** [docs/E2_Informe_Intermedio.md](docs/E2_Informe_Intermedio.md)
 - **E3 (Incremento 2 `v1.1` y datos estructurados):** *(próximamente: enlace a documentación y Release `v1.1`)*
 - **E4 (Informe individual final de evaluación):** *(próximamente)*
 
@@ -33,14 +33,18 @@ Aplicación Java de consola del **juego del ahorcado**, desarrollada en dos incr
 
 ```text
 Calidad_PSM/
-├── docs/                  # Documentación PSM, planes e informes (Markdown / PDF)
+├── .github/workflows/     # CI (tests, JaCoCo, SonarCloud) y CD (release automática)
+├── docs/                  # Documentación PSM, requisitos, diseño e informes
+├── resources/             # Respaldo pdash*.zip y entregables adjuntos de cada release
 ├── src/main/java/         # Código fuente Java (juego del ahorcado)
-└── pom.xml                # Configuración Maven
+├── src/test/java/         # Pruebas unitarias JUnit 5
+└── pom.xml                # Configuración Maven (Java 21, JUnit 5, JaCoCo, SonarCloud)
 ```
 
-## Compilación y ejecución
+## Compilación, ejecución y pruebas
 
 ```bash
-mvn compile
-mvn exec:java
+./mvnw compile
+./mvnw exec:java
+./mvnw verify
 ```
