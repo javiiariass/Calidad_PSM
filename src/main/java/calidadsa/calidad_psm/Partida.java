@@ -32,8 +32,8 @@ public class Partida {
     }
 
     public ResultadoIntento probarLetra(char letra) {
-        if (intentosFallidos >= MAX_INTENTOS) {
-            throw new IllegalStateException("No se pueden probar más letras tras agotar los intentos.");
+        if (estaTerminada()) {
+            throw new IllegalStateException("No se pueden probar más letras tras finalizar la partida.");
         }
 
         char letraNormalizada = Character.toUpperCase(letra);
@@ -46,6 +46,9 @@ public class Partida {
         }
 
         intentosFallidos++;
+        if (intentosFallidos >= MAX_INTENTOS) {
+            estado = EstadoPartida.PERDIDA;
+        }
         return ResultadoIntento.FALLO;
     }
 
