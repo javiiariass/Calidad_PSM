@@ -32,6 +32,10 @@ public class Partida {
     }
 
     public ResultadoIntento probarLetra(char letra) {
+        if (intentosFallidos >= MAX_INTENTOS) {
+            throw new IllegalStateException("No se pueden probar más letras tras agotar los intentos.");
+        }
+
         char letraNormalizada = Character.toUpperCase(letra);
         if (!esLetraValida(letraNormalizada)) {
             return ResultadoIntento.ENTRADA_INVALIDA;

@@ -127,5 +127,6 @@ class PartidaTest {
 
         assertEquals(Partida.MAX_INTENTOS, partida.getIntentosFallidos());
         assertEquals(0, partida.getIntentosRestantes());
+        assertThrows(IllegalStateException.class, () -> partida.probarLetra('g'));
     }
 }
