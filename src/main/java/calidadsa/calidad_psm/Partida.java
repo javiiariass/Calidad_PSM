@@ -42,6 +42,9 @@ public class Partida {
         }
 
         if (revelarLetra(letraNormalizada)) {
+            if (estaPalabraCompleta()) {
+                estado = EstadoPartida.GANADA;
+            }
             return ResultadoIntento.ACIERTO;
         }
 
@@ -61,6 +64,15 @@ public class Partida {
             }
         }
         return acertada;
+    }
+
+    private boolean estaPalabraCompleta() {
+        for (char c : progreso) {
+            if (c == '_') {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean esLetraValida(char c) {
