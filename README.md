@@ -1,3 +1,15 @@
+| Info del proyecto| |
+|---|---|
+| [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)  | [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=coverage)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM) |
+|[![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)|[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)|
+|[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)|[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=javiiariass_Calidad_PSM&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)|
+
+<div align="center">
+
+[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=javiiariass_Calidad_PSM)](https://sonarcloud.io/summary/new_code?id=javiiariass_Calidad_PSM)
+
+</div>
+
 # Calidad_PSM: Medición del Software con PSM y PSM-CID
 
 Proyecto individual de la asignatura **Calidad, Medición y Estimación de Productos y Procesos Software (CMEPPS)**, Curso 2026/2027 (Grado en Ingeniería Informática, Universidad de Huelva).
