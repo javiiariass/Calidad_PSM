@@ -13,18 +13,22 @@ public class Partida {
     private EstadoPartida estado;
 
     public Partida(String palabraSecreta) {
-        if (palabraSecreta == null) {
-            throw new IllegalArgumentException("La palabra secreta no puede ser nula.");
-        }
-        String normalizada = palabraSecreta.trim().toUpperCase(Locale.ROOT);
-        if (!normalizada.matches("[A-ZÑ]+")) {
-            throw new IllegalArgumentException("La palabra secreta solo puede contener letras A-Z o Ñ.");
-        }
-        this.palabraSecreta = normalizada;
-        this.progreso = new char[normalizada.length()];
+        this.palabraSecreta = normalizarPalabra(palabraSecreta);
+        this.progreso = new char[this.palabraSecreta.length()];
         Arrays.fill(this.progreso, '_');
         this.intentosFallidos = 0;
         this.estado = EstadoPartida.EN_CURSO;
+    }
+
+    static String normalizarPalabra(String palabra) {
+        if (palabra == null) {
+            throw new IllegalArgumentException("La palabra no puede ser nula.");
+        }
+        String normalizada = palabra.trim().toUpperCase(Locale.ROOT);
+        if (!normalizada.matches("[A-ZÑ]+")) {
+            throw new IllegalArgumentException("La palabra solo puede contener letras A-Z o Ñ: " + palabra);
+        }
+        return normalizada;
     }
 
     public String getPalabraOculta() {

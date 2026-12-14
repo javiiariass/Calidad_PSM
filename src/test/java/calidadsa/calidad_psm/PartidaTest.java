@@ -29,6 +29,14 @@ class PartidaTest {
     }
 
     @Test
+    void aceptaPalabraDeUnaSolaLetraSinEspaciosExtra() {
+        Partida partida = new Partida("a");
+
+        assertEquals("A", partida.getPalabraSecreta());
+        assertEquals("_", partida.getPalabraOculta());
+    }
+
+    @Test
     void rechazaPalabraSecretaInvalida() {
         assertThrows(IllegalArgumentException.class, () -> new Partida(null));
         assertThrows(IllegalArgumentException.class, () -> new Partida(""));

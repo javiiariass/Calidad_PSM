@@ -3,7 +3,6 @@ package calidadsa.calidad_psm;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 
 public class BancoPalabras {
@@ -42,7 +41,7 @@ public class BancoPalabras {
 
         List<String> normalizadas = new ArrayList<>(palabras.size());
         for (String palabra : palabras) {
-            normalizadas.add(validarYNormalizar(palabra));
+            normalizadas.add(Partida.normalizarPalabra(palabra));
         }
 
         this.palabras = List.copyOf(normalizadas);
@@ -51,16 +50,5 @@ public class BancoPalabras {
 
     public String seleccionarPalabra() {
         return palabras.get(random.nextInt(palabras.size()));
-    }
-
-    private static String validarYNormalizar(String palabra) {
-        if (palabra == null) {
-            throw new IllegalArgumentException("La palabra no puede ser nula.");
-        }
-        String normalizada = palabra.trim().toUpperCase(Locale.ROOT);
-        if (!normalizada.matches("[A-ZÑ]+")) {
-            throw new IllegalArgumentException("La palabra solo puede contener letras A-Z o Ñ: " + palabra);
-        }
-        return normalizada;
     }
 }
