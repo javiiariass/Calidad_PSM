@@ -26,10 +26,14 @@ Aplicación Java de consola del **juego del ahorcado**, desarrollada en dos incr
 ## Documentación y entregables
 
 - **E1 (Plan de Medición PSM):** [docs/E1_Plan_de_Medicion_PSM.md](docs/E1_Plan_de_Medicion_PSM.md)
-- **Requisitos v1.0:** [docs/Requisitos_v1.0.md](docs/Requisitos_v1.0.md)
-- **Diseño técnico v1.0:** [docs/Diseno_v1.0.md](docs/Diseno_v1.0.md)
-- **E2 (Incremento 1 `v1.0` e informe intermedio):** [docs/E2_Informe_Intermedio.md](docs/E2_Informe_Intermedio.md)
-- **E3 (Incremento 2 `v1.1` y datos estructurados):** *(próximamente: enlace a documentación y Release `v1.1`)*
+- **Incremento 1 (`v1.0`, modo individual contra el sistema):**
+  - Requisitos: [docs/Requisitos_v1.0.md](docs/Requisitos_v1.0.md)
+  - Diseño técnico: [docs/Diseno_v1.0.md](docs/Diseno_v1.0.md)
+  - **E2 (Informe intermedio y Release `v1.0`):** [docs/E2_Informe_Intermedio.md](docs/E2_Informe_Intermedio.md) | [Release v1.0](https://github.com/javiiariass/Calidad_PSM/releases/tag/v1.0)
+- **Incremento 2 (`v1.1`, modo 2 jugadores al mejor de 5 y control de letras repetidas):**
+  - Requisitos: [docs/Requisitos_v1.1.md](docs/Requisitos_v1.1.md)
+  - Diseño técnico: [docs/Diseno_v1.1.md](docs/Diseno_v1.1.md)
+  - **E3 (Release `v1.1` y mediciones PSP0.1 de ambos incrementos):** respaldo en `resources/` | [Release v1.1](https://github.com/javiiariass/Calidad_PSM/releases/tag/v1.1)
 - **E4 (Informe individual final de evaluación):** *(próximamente)*
 
 ---
@@ -38,18 +42,27 @@ Aplicación Java de consola del **juego del ahorcado**, desarrollada en dos incr
 
 ```text
 Calidad_PSM/
-├── .github/workflows/     # CI (tests, JaCoCo, SonarCloud) y CD (release automática)
+├── .github/               # CI (tests, JaCoCo, SonarCloud), CD (release automática) y reglas de revisión
 ├── docs/                  # Documentación PSM, requisitos, diseño e informes
-├── resources/             # Respaldo pdash*.zip y entregables adjuntos de cada release
-├── src/main/java/         # Código fuente Java (juego del ahorcado)
-├── src/test/java/         # Pruebas unitarias JUnit 5
+├── resources/             # Respaldo pdash*.zip de Process Dashboard adjunto a cada release
+├── src/main/java/         # Código fuente Java (juego del ahorcado v1.0 y v1.1)
+├── src/test/java/         # Pruebas unitarias y de regresión JUnit 5
 └── pom.xml                # Configuración Maven (Java 21, JUnit 5, JaCoCo, SonarCloud)
 ```
 
 ## Compilación, ejecución y pruebas
 
+Al iniciar la aplicación se muestra un menú para elegir entre **1 jugador** (contra el sistema, `v1.0`) o **2 jugadores** (competición al mejor de 5 partidas con alternancia de roles y control de letras repetidas, `v1.1`).
+
 ```bash
 ./mvnw compile
 ./mvnw exec:java
 ./mvnw verify
+```
+
+Para jugar en modo de dos jugadores con lectura oculta sin eco (`System.console().readPassword()`), compila el JAR y ejecútalo desde una terminal interactiva:
+
+```bash
+./mvnw package
+java -cp target/Calidad_PSM-1.1.jar calidadsa.calidad_psm.Calidad_PSM
 ```
