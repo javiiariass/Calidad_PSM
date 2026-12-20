@@ -12,7 +12,7 @@ public class Calidad_PSM {
         BancoPalabras banco = new BancoPalabras();
         Console consola = System.console();
         if (consola != null) {
-            JuegoConsola juego = new JuegoConsola(
+            JuegoConsola juego = JuegoConsola.conLectores(
                     consola::readLine,
                     System.out,
                     () -> leerPassword(consola),

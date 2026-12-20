@@ -35,7 +35,7 @@ classDiagram
         -Runnable limpiadorPantalla
         +JuegoConsola(Scanner entrada, PrintStream salida)
         +JuegoConsola(Scanner entrada, PrintStream salida, Supplier~String~ lectorPalabraOculta, Runnable limpiadorPantalla)
-        +JuegoConsola(Supplier~String~ lectorLineas, PrintStream salida, Supplier~String~ lectorPalabraOculta, Runnable limpiadorPantalla)
+        +conLectores(Supplier~String~ lectorLineas, PrintStream salida, Supplier~String~ lectorPalabraOculta, Runnable limpiadorPantalla)$ JuegoConsola
         +ejecutarMenu(BancoPalabras banco) void
         +jugarPartida(Partida partida) EstadoPartida
         +jugarCompeticion(Competicion competicion) String

@@ -9,7 +9,6 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -308,13 +307,13 @@ class JuegoConsolaTest {
         PrintStream salidaDescartada = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8);
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new JuegoConsola((Supplier<String>) null, salidaDescartada, () -> "SOL", () -> {})
+                () -> JuegoConsola.conLectores(null, salidaDescartada, () -> "SOL", () -> {})
         );
 
         Queue<String> lineas = new ArrayDeque<>(List.of("2", "s", "o", "l", "x", "b", "c", "d", "e", "f", "l", "u", "z"));
         Queue<String> palabrasOcultas = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        JuegoConsola juego = new JuegoConsola(
+        JuegoConsola juego = JuegoConsola.conLectores(
                 lineas::poll,
                 new PrintStream(buffer, true, StandardCharsets.UTF_8),
                 palabrasOcultas::poll,

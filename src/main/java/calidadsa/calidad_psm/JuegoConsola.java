@@ -32,13 +32,13 @@ public class JuegoConsola {
         this(crearLectorDesdeScanner(entrada), salida, lectorPalabraOculta, limpiadorPantalla, true);
     }
 
-    public JuegoConsola(
+    public static JuegoConsola conLectores(
             Supplier<String> lectorLineas,
             PrintStream salida,
             Supplier<String> lectorPalabraOculta,
             Runnable limpiadorPantalla
     ) {
-        this(lectorLineas, salida, lectorPalabraOculta, limpiadorPantalla, true);
+        return new JuegoConsola(lectorLineas, salida, lectorPalabraOculta, limpiadorPantalla, true);
     }
 
     private JuegoConsola(
