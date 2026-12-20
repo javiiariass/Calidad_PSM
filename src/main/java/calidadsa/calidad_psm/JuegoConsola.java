@@ -2,6 +2,7 @@ package calidadsa.calidad_psm;
 
 import java.io.PrintStream;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class JuegoConsola {
 
@@ -53,6 +54,7 @@ public class JuegoConsola {
         switch (resultado) {
             case ACIERTO -> salida.println("¡Acierto!");
             case FALLO -> salida.println("Fallo.");
+            case REPETIDA -> salida.println("Letra ya introducida. No consume intento.");
             case ENTRADA_INVALIDA -> salida.println("Entrada inválida. Introduce una letra válida (A-Z o Ñ).");
         }
     }
@@ -60,6 +62,12 @@ public class JuegoConsola {
     private void mostrarEstado(Partida partida) {
         salida.print(DibujoAhorcado.obtenerDibujo(partida.getIntentosFallidos()));
         salida.println("Palabra: " + partida.getPalabraOculta());
+        if (!partida.getLetrasProbadas().isEmpty()) {
+            String letras = partida.getLetrasProbadas().stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(", "));
+            salida.println("Letras probadas: " + letras);
+        }
         salida.println("Intentos restantes: " + partida.getIntentosRestantes());
         salida.print("Introduce una letra: ");
     }
