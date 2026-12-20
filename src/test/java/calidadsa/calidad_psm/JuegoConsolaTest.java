@@ -9,6 +9,7 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -274,5 +275,30 @@ class JuegoConsolaTest {
         );
         juegoEof.ejecutarMenu(banco);
         assertTrue(bufferEof.toString(StandardCharsets.UTF_8).contains("1."));
+    }
+
+    @Test
+    void ejecutaSesionInteractivaSinScannerUsandoLectoresInyectados() {
+        PrintStream salidaDescartada = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new JuegoConsola((Supplier<String>) null, salidaDescartada, () -> "SOL", () -> {})
+        );
+
+        Queue<String> lineas = new ArrayDeque<>(List.of("2", "s", "o", "l", "x", "b", "c", "d", "e", "f", "l", "u", "z"));
+        Queue<String> palabrasOcultas = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        JuegoConsola juego = new JuegoConsola(
+                lineas::poll,
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                palabrasOcultas::poll,
+                () -> {}
+        );
+
+        juego.ejecutarMenu(new BancoPalabras(List.of("SOL"), new Random(0)));
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertTrue(salida.contains("Ganador de la competición: Jugador 2"));
+        assertFalse(salida.contains("eco"));
     }
 }

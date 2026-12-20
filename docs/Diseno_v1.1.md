@@ -15,7 +15,7 @@ Se amplía la arquitectura de `v1.0` manteniendo separada la lógica de dominio 
 - `Partida`: registra en un `Set<Character>` ordenado (`LinkedHashSet`) las letras válidas ya probadas para no volver a consumir intento si se repiten y exponerlas en consola mediante `getLetrasProbadas()`.
 - `Competicion`: nueva clase de dominio que gestiona el modo de dos jugadores al mejor de 5 partidas (`VICTORIAS_PARA_GANAR = 3`, `MAX_PARTIDAS = 5`), alternando los roles de retador y adivinador en cada ronda y acumulando el marcador hasta determinar un ganador.
 - `JuegoConsola`: mantiene intacto `jugarPartida(Partida)` y su constructor de dos argumentos de `v1.0`. Añade un constructor con `Supplier<String> lectorPalabraOculta` y `Runnable limpiadorPantalla` para distinguir la lectura real sin eco (`Console.readPassword()`) del modo de respaldo con `Scanner` (que avisa al adivinador antes de escribir y limpia la terminal tras pulsar Enter), además de `leerPalabraSecreta(String)`, `jugarCompeticion(Competicion)` y `ejecutarMenu(BancoPalabras)`.
-- `Calidad_PSM`: detecta `System.console()` para inyectar la lectura oculta si existe terminal interactiva y lanza `ejecutarMenu(BancoPalabras)` para elegir entre 1 jugador (`v1.0`) y 2 jugadores (`v1.1`).
+- `Calidad_PSM`: detecta `System.console()` para usar una única abstracción de entrada sin mezclar lectores (solo `Console` con `readLine()`/`readPassword()` cuando existe terminal interactiva, o solo `Scanner` en entornos sin consola) y lanza `ejecutarMenu(BancoPalabras)` para elegir entre 1 jugador (`v1.0`) y 2 jugadores (`v1.1`).
 
 ---
 
@@ -29,12 +29,13 @@ classDiagram
     }
 
     class JuegoConsola {
-        -Scanner entrada
+        -Supplier~String~ lectorLineas
         -PrintStream salida
         -Supplier~String~ lectorPalabraOculta
         -Runnable limpiadorPantalla
         +JuegoConsola(Scanner entrada, PrintStream salida)
         +JuegoConsola(Scanner entrada, PrintStream salida, Supplier~String~ lectorPalabraOculta, Runnable limpiadorPantalla)
+        +JuegoConsola(Supplier~String~ lectorLineas, PrintStream salida, Supplier~String~ lectorPalabraOculta, Runnable limpiadorPantalla)
         +ejecutarMenu(BancoPalabras banco) void
         +jugarPartida(Partida partida) EstadoPartida
         +jugarCompeticion(Competicion competicion) String

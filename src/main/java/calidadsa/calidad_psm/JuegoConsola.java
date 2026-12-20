@@ -9,14 +9,20 @@ public class JuegoConsola {
 
     private static final String SECUENCIA_LIMPIEZA_CONSOLA = "\n".repeat(40) + "\u001B[H\u001B[2J";
 
-    private final Scanner entrada;
+    private final Supplier<String> lectorLineas;
     private final PrintStream salida;
     private final Supplier<String> lectorPalabraOculta;
     private final Runnable limpiadorPantalla;
     private final boolean lecturaSinEco;
 
     public JuegoConsola(Scanner entrada, PrintStream salida) {
-        this(entrada, salida, crearLectorRespaldo(entrada), crearLimpiadorRespaldo(salida), false);
+        this(
+                crearLectorDesdeScanner(entrada),
+                salida,
+                crearLectorDesdeScanner(entrada),
+                crearLimpiadorRespaldo(salida),
+                false
+        );
     }
 
     public JuegoConsola(
@@ -25,17 +31,26 @@ public class JuegoConsola {
             Supplier<String> lectorPalabraOculta,
             Runnable limpiadorPantalla
     ) {
-        this(entrada, salida, lectorPalabraOculta, limpiadorPantalla, true);
+        this(crearLectorDesdeScanner(entrada), salida, lectorPalabraOculta, limpiadorPantalla, true);
+    }
+
+    public JuegoConsola(
+            Supplier<String> lectorLineas,
+            PrintStream salida,
+            Supplier<String> lectorPalabraOculta,
+            Runnable limpiadorPantalla
+    ) {
+        this(lectorLineas, salida, lectorPalabraOculta, limpiadorPantalla, true);
     }
 
     private JuegoConsola(
-            Scanner entrada,
+            Supplier<String> lectorLineas,
             PrintStream salida,
             Supplier<String> lectorPalabraOculta,
             Runnable limpiadorPantalla,
             boolean lecturaSinEco
     ) {
-        if (entrada == null) {
+        if (lectorLineas == null) {
             throw new IllegalArgumentException("El lector de entrada no puede ser nulo.");
         }
         if (salida == null) {
@@ -47,14 +62,17 @@ public class JuegoConsola {
         if (limpiadorPantalla == null) {
             throw new IllegalArgumentException("El limpiador de pantalla no puede ser nulo.");
         }
-        this.entrada = entrada;
+        this.lectorLineas = lectorLineas;
         this.salida = salida;
         this.lectorPalabraOculta = lectorPalabraOculta;
         this.limpiadorPantalla = limpiadorPantalla;
         this.lecturaSinEco = lecturaSinEco;
     }
 
-    private static Supplier<String> crearLectorRespaldo(Scanner entrada) {
+    private static Supplier<String> crearLectorDesdeScanner(Scanner entrada) {
+        if (entrada == null) {
+            return null;
+        }
         return () -> entrada.hasNextLine() ? entrada.nextLine() : null;
     }
 
@@ -97,8 +115,9 @@ public class JuegoConsola {
         salida.println("1. Un jugador (contra el sistema)");
         salida.println("2. Dos jugadores (al mejor de 5)");
         salida.print("Elige una opción: ");
-        while (entrada.hasNextLine()) {
-            String opcion = entrada.nextLine().trim();
+        String linea;
+        while ((linea = lectorLineas.get()) != null) {
+            String opcion = linea.trim();
             if ("1".equals(opcion)) {
                 jugarPartida(new Partida(banco.seleccionarPalabra()));
                 return;
@@ -169,10 +188,11 @@ public class JuegoConsola {
     }
 
     private Character leerLetra() {
-        while (entrada.hasNextLine()) {
-            String linea = entrada.nextLine().trim();
-            if (linea.length() == 1) {
-                return linea.charAt(0);
+        String linea;
+        while ((linea = lectorLineas.get()) != null) {
+            String recortada = linea.trim();
+            if (recortada.length() == 1) {
+                return recortada.charAt(0);
             }
             salida.println("Entrada inválida. Introduce una única letra.");
             salida.print("Introduce una letra: ");

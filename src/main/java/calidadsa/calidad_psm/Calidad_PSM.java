@@ -10,11 +10,19 @@ public class Calidad_PSM {
     @SuppressWarnings("java:S106")
     public static void main(String[] args) {
         BancoPalabras banco = new BancoPalabras();
+        Console consola = System.console();
+        if (consola != null) {
+            JuegoConsola juego = new JuegoConsola(
+                    consola::readLine,
+                    System.out,
+                    () -> leerPassword(consola),
+                    () -> {}
+            );
+            juego.ejecutarMenu(banco);
+            return;
+        }
         try (Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8)) {
-            Console consola = System.console();
-            JuegoConsola juego = consola != null
-                    ? new JuegoConsola(entrada, System.out, () -> leerPassword(consola), () -> {})
-                    : new JuegoConsola(entrada, System.out);
+            JuegoConsola juego = new JuegoConsola(entrada, System.out);
             juego.ejecutarMenu(banco);
         }
     }
