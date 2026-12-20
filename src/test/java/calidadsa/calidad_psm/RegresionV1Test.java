@@ -9,6 +9,7 @@ import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,7 +45,9 @@ class RegresionV1Test {
         assertTrue(salida.contains("Palabra: A _ _ _ _ A _ _"));
         assertTrue(salida.contains("Entrada inválida"));
         assertTrue(salida.contains("Letra ya introducida. No consume intento."));
+        assertEquals(5, salida.split("Intentos restantes: 6", -1).length - 1);
         assertTrue(salida.contains("Intentos restantes: 5"));
+        assertFalse(salida.contains("Intentos restantes: 4"));
         assertTrue(salida.contains("¡Victoria! Has adivinado la palabra: AHORCADO"));
     }
 
