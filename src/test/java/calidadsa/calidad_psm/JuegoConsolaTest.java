@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
+import java.util.Random;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -172,5 +173,157 @@ class JuegoConsolaTest {
         JuegoConsola juego = new JuegoConsola(scanner, salida);
         assertThrows(IllegalArgumentException.class, () -> juego.leerPalabraSecreta(null));
         assertThrows(IllegalArgumentException.class, () -> juego.leerPalabraSecreta("   "));
+        assertThrows(IllegalArgumentException.class, () -> juego.jugarCompeticion(null));
+        assertThrows(IllegalArgumentException.class, () -> juego.ejecutarMenu(null));
+    }
+
+    @Test
+    void ejecutaCompeticionAlMejorDeCincoYDeclaraGanador() {
+        Queue<String> palabras = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
+        String letras = """
+                a
+                b
+                c
+                d
+                e
+                f
+                m
+                m
+                a
+                r
+                a
+                b
+                c
+                d
+                e
+                f
+                """;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        JuegoConsola juego = new JuegoConsola(
+                new Scanner(letras),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                palabras::poll,
+                () -> {}
+        );
+        Competicion competicion = new Competicion();
+
+        String ganador = juego.jugarCompeticion(competicion);
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertEquals("Jugador 1", ganador);
+        assertTrue(competicion.estaTerminada());
+        assertEquals(3, competicion.getPuntosJugador1());
+        assertEquals(0, competicion.getPuntosJugador2());
+        assertTrue(salida.contains("Ronda 1/5"));
+        assertTrue(salida.contains("Ronda 2/5"));
+        assertTrue(salida.contains("Ronda 3/5"));
+        assertTrue(salida.contains("Letra ya introducida. No consume intento."));
+        assertTrue(salida.contains("Ganador de la competición: Jugador 1"));
+    }
+
+    @Test
+    void saleLimpiamenteDeCompeticionAnteEofEnPalabraOEnPartida() {
+        ByteArrayOutputStream bufferSinPalabra = new ByteArrayOutputStream();
+        JuegoConsola juegoSinPalabra = new JuegoConsola(
+                new Scanner(""),
+                new PrintStream(bufferSinPalabra, true, StandardCharsets.UTF_8),
+                () -> null,
+                () -> {}
+        );
+        Competicion competicion1 = new Competicion();
+
+        assertNull(juegoSinPalabra.jugarCompeticion(competicion1));
+        assertFalse(competicion1.estaTerminada());
+        assertEquals(0, competicion1.getPartidasJugadas());
+
+        ByteArrayOutputStream bufferPartidaCortada = new ByteArrayOutputStream();
+        Queue<String> palabras = new ArrayDeque<>(List.of("SOL"));
+        JuegoConsola juegoCortado = new JuegoConsola(
+                new Scanner("s\n"),
+                new PrintStream(bufferPartidaCortada, true, StandardCharsets.UTF_8),
+                palabras::poll,
+                () -> {}
+        );
+        Competicion competicion2 = new Competicion();
+
+        assertNull(juegoCortado.jugarCompeticion(competicion2));
+        assertFalse(competicion2.estaTerminada());
+        assertEquals(0, competicion2.getPartidasJugadas());
+    }
+
+    @Test
+    void ejecutaMenuParaModoIndividualModoCompeticionOpcionInvalidaYEof() {
+        BancoPalabras banco = new BancoPalabras(List.of("SOL"), new Random(0));
+
+        ByteArrayOutputStream buffer1P = new ByteArrayOutputStream();
+        JuegoConsola juego1P = new JuegoConsola(
+                new Scanner("9\nabc\n1\ns\no\nl\n"),
+                new PrintStream(buffer1P, true, StandardCharsets.UTF_8)
+        );
+        juego1P.ejecutarMenu(banco);
+        String salida1P = buffer1P.toString(StandardCharsets.UTF_8);
+        assertTrue(salida1P.contains("Opción inválida"));
+        assertTrue(salida1P.contains("¡Victoria!"));
+        assertTrue(salida1P.contains("SOL"));
+
+        Queue<String> palabras = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
+        String entrada2P = """
+                2
+                s
+                o
+                l
+                x
+                b
+                c
+                d
+                e
+                f
+                l
+                u
+                z
+                """;
+        ByteArrayOutputStream buffer2P = new ByteArrayOutputStream();
+        JuegoConsola juego2P = new JuegoConsola(
+                new Scanner(entrada2P),
+                new PrintStream(buffer2P, true, StandardCharsets.UTF_8),
+                palabras::poll,
+                () -> {}
+        );
+        juego2P.ejecutarMenu(banco);
+        String salida2P = buffer2P.toString(StandardCharsets.UTF_8);
+        assertTrue(salida2P.contains("Ganador de la competición: Jugador 2"));
+
+        ByteArrayOutputStream bufferEof = new ByteArrayOutputStream();
+        JuegoConsola juegoEof = new JuegoConsola(
+                new Scanner(""),
+                new PrintStream(bufferEof, true, StandardCharsets.UTF_8)
+        );
+        juegoEof.ejecutarMenu(banco);
+        assertTrue(bufferEof.toString(StandardCharsets.UTF_8).contains("1."));
+    }
+
+    @Test
+    void ejecutaSesionInteractivaSinScannerUsandoLectoresInyectados() {
+        PrintStream salidaDescartada = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> JuegoConsola.conLectores(null, salidaDescartada, () -> "SOL", () -> {})
+        );
+
+        Queue<String> lineas = new ArrayDeque<>(List.of("2", "s", "o", "l", "x", "b", "c", "d", "e", "f", "l", "u", "z"));
+        Queue<String> palabrasOcultas = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        JuegoConsola juego = JuegoConsola.conLectores(
+                lineas::poll,
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                palabrasOcultas::poll,
+                () -> {}
+        );
+
+        juego.ejecutarMenu(new BancoPalabras(List.of("SOL"), new Random(0)));
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertTrue(salida.contains("Ganador de la competición: Jugador 2"));
+        assertFalse(salida.contains("eco"));
     }
 }
