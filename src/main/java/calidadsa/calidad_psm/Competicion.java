@@ -44,11 +44,15 @@ public class Competicion {
     }
 
     public String getJugadorRetador() {
-        return rondaActual % 2 != 0 ? jugador1 : jugador2;
+        return esTurnoRetadorJugador1() ? jugador1 : jugador2;
     }
 
     public String getJugadorAdivinador() {
-        return rondaActual % 2 != 0 ? jugador2 : jugador1;
+        return esTurnoRetadorJugador1() ? jugador2 : jugador1;
+    }
+
+    private boolean esTurnoRetadorJugador1() {
+        return rondaActual % 2 != 0;
     }
 
     void avanzarRonda() {

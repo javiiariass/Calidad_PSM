@@ -84,7 +84,7 @@ public class JuegoConsola {
         }
     }
 
-    static void limpiarConsola(PrintStream salida) {
+    private static void limpiarConsola(PrintStream salida) {
         salida.print(SECUENCIA_LIMPIEZA_CONSOLA);
         salida.flush();
     }

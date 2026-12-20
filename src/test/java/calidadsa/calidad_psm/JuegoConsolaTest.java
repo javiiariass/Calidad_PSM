@@ -136,6 +136,7 @@ class JuegoConsolaTest {
         assertTrue(salida.contains("Aviso:"));
         assertTrue(salida.contains("adivinador"));
         assertTrue(salida.contains("\u001B[H\u001B[2J"));
+        assertNull(juego.leerPalabraSecreta("Jugador 2"));
     }
 
     @Test
