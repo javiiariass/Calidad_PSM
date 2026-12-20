@@ -1,7 +1,10 @@
 package calidadsa.calidad_psm;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class Partida {
 
@@ -9,6 +12,7 @@ public class Partida {
 
     private final String palabraSecreta;
     private final char[] progreso;
+    private final Set<Character> letrasProbadas;
     private int intentosFallidos;
     private EstadoPartida estado;
 
@@ -16,6 +20,7 @@ public class Partida {
         this.palabraSecreta = normalizarPalabra(palabraSecreta);
         this.progreso = new char[this.palabraSecreta.length()];
         Arrays.fill(this.progreso, '_');
+        this.letrasProbadas = new LinkedHashSet<>();
         this.intentosFallidos = 0;
         this.estado = EstadoPartida.EN_CURSO;
     }
@@ -39,6 +44,9 @@ public class Partida {
         char letraNormalizada = Character.toUpperCase(letra);
         if (!esLetraValida(letraNormalizada)) {
             return ResultadoIntento.ENTRADA_INVALIDA;
+        }
+        if (!letrasProbadas.add(letraNormalizada)) {
+            return ResultadoIntento.REPETIDA;
         }
 
         if (revelarLetra(letraNormalizada)) {
@@ -92,6 +100,10 @@ public class Partida {
 
     public String getPalabraSecreta() {
         return palabraSecreta;
+    }
+
+    public Set<Character> getLetrasProbadas() {
+        return Collections.unmodifiableSet(letrasProbadas);
     }
 
     public int getIntentosFallidos() {
