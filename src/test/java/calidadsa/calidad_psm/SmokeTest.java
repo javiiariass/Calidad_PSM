@@ -16,9 +16,9 @@ class SmokeTest {
         InputStream entradaOriginal = System.in;
         PrintStream salidaOriginal = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try {
+        try (PrintStream salidaCapturada = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
             System.setIn(new ByteArrayInputStream("1\n".getBytes(StandardCharsets.UTF_8)));
-            System.setOut(new PrintStream(buffer, true, StandardCharsets.UTF_8));
+            System.setOut(salidaCapturada);
             Calidad_PSM.main(new String[0]);
         } finally {
             System.setIn(entradaOriginal);
@@ -37,9 +37,9 @@ class SmokeTest {
         InputStream entradaOriginal = System.in;
         PrintStream salidaOriginal = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try {
+        try (PrintStream salidaCapturada = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
             System.setIn(new ByteArrayInputStream(new byte[0]));
-            System.setOut(new PrintStream(buffer, true, StandardCharsets.UTF_8));
+            System.setOut(salidaCapturada);
             Calidad_PSM.main(new String[0]);
         } finally {
             System.setIn(entradaOriginal);

@@ -16,13 +16,11 @@ public class JuegoConsola {
     private final boolean lecturaSinEco;
 
     public JuegoConsola(Scanner entrada, PrintStream salida) {
-        this(
-                crearLectorDesdeScanner(entrada),
-                salida,
-                crearLectorDesdeScanner(entrada),
-                crearLimpiadorRespaldo(salida),
-                false
-        );
+        this(crearLectorDesdeScanner(entrada), salida);
+    }
+
+    private JuegoConsola(Supplier<String> lectorUnico, PrintStream salida) {
+        this(lectorUnico, salida, lectorUnico, crearLimpiadorRespaldo(salida), false);
     }
 
     public JuegoConsola(
@@ -71,7 +69,7 @@ public class JuegoConsola {
 
     private static Supplier<String> crearLectorDesdeScanner(Scanner entrada) {
         if (entrada == null) {
-            return null;
+            throw new IllegalArgumentException("El lector de entrada no puede ser nulo.");
         }
         return () -> entrada.hasNextLine() ? entrada.nextLine() : null;
     }

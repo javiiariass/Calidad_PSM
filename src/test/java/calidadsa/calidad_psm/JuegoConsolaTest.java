@@ -181,9 +181,24 @@ class JuegoConsolaTest {
     @Test
     void ejecutaCompeticionAlMejorDeCincoYDeclaraGanador() {
         Queue<String> palabras = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
-        String letras = "a\nb\nc\nd\ne\nf\n"
-                + "m\nm\na\nr\n"
-                + "a\nb\nc\nd\ne\nf\n";
+        String letras = """
+                a
+                b
+                c
+                d
+                e
+                f
+                m
+                m
+                a
+                r
+                a
+                b
+                c
+                d
+                e
+                f
+                """;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         JuegoConsola juego = new JuegoConsola(
                 new Scanner(letras),
@@ -253,10 +268,21 @@ class JuegoConsolaTest {
         assertTrue(salida1P.contains("SOL"));
 
         Queue<String> palabras = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
-        String entrada2P = "2\n"
-                + "s\no\nl\n"
-                + "x\nb\nc\nd\ne\nf\n"
-                + "l\nu\nz\n";
+        String entrada2P = """
+                2
+                s
+                o
+                l
+                x
+                b
+                c
+                d
+                e
+                f
+                l
+                u
+                z
+                """;
         ByteArrayOutputStream buffer2P = new ByteArrayOutputStream();
         JuegoConsola juego2P = new JuegoConsola(
                 new Scanner(entrada2P),
