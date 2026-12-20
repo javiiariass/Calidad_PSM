@@ -3,10 +3,16 @@ package calidadsa.calidad_psm;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -93,5 +99,77 @@ class JuegoConsolaTest {
         assertEquals(1, partida.getIntentosFallidos());
         assertTrue(salida.contains("Letra ya introducida. No consume intento."));
         assertTrue(salida.contains("Letras probadas: Z, S"));
+    }
+
+    @Test
+    void leePalabraSecretaConLectorSinEcoSinMostrarAvisoDeEco() {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        AtomicInteger limpiezas = new AtomicInteger();
+        JuegoConsola juego = new JuegoConsola(
+                new Scanner(""),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                () -> "  diseño ",
+                limpiezas::incrementAndGet
+        );
+
+        String palabra = juego.leerPalabraSecreta("Jugador 1");
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertEquals("DISEÑO", palabra);
+        assertEquals(1, limpiezas.get());
+        assertTrue(salida.contains("Jugador 1"));
+        assertFalse(salida.contains("eco"));
+    }
+
+    @Test
+    void leePalabraSecretaEnModoRespaldoAvisandoAlAdivinadorYLimpiandoTerminal() {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        JuegoConsola juego = new JuegoConsola(
+                new Scanner("java\n"),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8)
+        );
+
+        String palabra = juego.leerPalabraSecreta("Jugador 2");
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertEquals("JAVA", palabra);
+        assertTrue(salida.contains("Aviso:"));
+        assertTrue(salida.contains("adivinador"));
+        assertTrue(salida.contains("\u001B[H\u001B[2J"));
+    }
+
+    @Test
+    void reintentaSiLaPalabraSecretaEsInvalidaYDevuelveNullEnEof() {
+        Queue<String> entradas = new ArrayDeque<>(List.of("", "JAVA 1", "café", "ahorcado"));
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        AtomicInteger limpiezas = new AtomicInteger();
+        JuegoConsola juego = new JuegoConsola(
+                new Scanner(""),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                entradas::poll,
+                limpiezas::incrementAndGet
+        );
+
+        String palabra = juego.leerPalabraSecreta("Ana");
+
+        assertEquals("AHORCADO", palabra);
+        assertEquals(4, limpiezas.get());
+        assertTrue(buffer.toString(StandardCharsets.UTF_8).contains("Palabra inválida"));
+
+        assertNull(juego.leerPalabraSecreta("Ana"));
+        assertEquals(4, limpiezas.get());
+    }
+
+    @Test
+    void rechazaLectorLimpiadorORetadorNulos() {
+        Scanner scanner = new Scanner("");
+        PrintStream salida = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8);
+
+        assertThrows(IllegalArgumentException.class, () -> new JuegoConsola(scanner, salida, null, () -> {}));
+        assertThrows(IllegalArgumentException.class, () -> new JuegoConsola(scanner, salida, () -> "SOL", null));
+
+        JuegoConsola juego = new JuegoConsola(scanner, salida);
+        assertThrows(IllegalArgumentException.class, () -> juego.leerPalabraSecreta(null));
+        assertThrows(IllegalArgumentException.class, () -> juego.leerPalabraSecreta("   "));
     }
 }
