@@ -2,22 +2,91 @@ package calidadsa.calidad_psm;
 
 import java.io.PrintStream;
 import java.util.Scanner;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class JuegoConsola {
 
+    private static final String SECUENCIA_LIMPIEZA_CONSOLA = "\n".repeat(40) + "\u001B[H\u001B[2J";
+
     private final Scanner entrada;
     private final PrintStream salida;
+    private final Supplier<String> lectorPalabraOculta;
+    private final Runnable limpiadorPantalla;
+    private final boolean lecturaSinEco;
 
     public JuegoConsola(Scanner entrada, PrintStream salida) {
+        this(entrada, salida, crearLectorRespaldo(entrada), crearLimpiadorRespaldo(salida), false);
+    }
+
+    public JuegoConsola(
+            Scanner entrada,
+            PrintStream salida,
+            Supplier<String> lectorPalabraOculta,
+            Runnable limpiadorPantalla
+    ) {
+        this(entrada, salida, lectorPalabraOculta, limpiadorPantalla, true);
+    }
+
+    private JuegoConsola(
+            Scanner entrada,
+            PrintStream salida,
+            Supplier<String> lectorPalabraOculta,
+            Runnable limpiadorPantalla,
+            boolean lecturaSinEco
+    ) {
         if (entrada == null) {
             throw new IllegalArgumentException("El lector de entrada no puede ser nulo.");
         }
         if (salida == null) {
             throw new IllegalArgumentException("El flujo de salida no puede ser nulo.");
         }
+        if (lectorPalabraOculta == null) {
+            throw new IllegalArgumentException("El lector de palabra oculta no puede ser nulo.");
+        }
+        if (limpiadorPantalla == null) {
+            throw new IllegalArgumentException("El limpiador de pantalla no puede ser nulo.");
+        }
         this.entrada = entrada;
         this.salida = salida;
+        this.lectorPalabraOculta = lectorPalabraOculta;
+        this.limpiadorPantalla = limpiadorPantalla;
+        this.lecturaSinEco = lecturaSinEco;
+    }
+
+    private static Supplier<String> crearLectorRespaldo(Scanner entrada) {
+        return () -> entrada.hasNextLine() ? entrada.nextLine() : null;
+    }
+
+    private static Runnable crearLimpiadorRespaldo(PrintStream salida) {
+        return () -> limpiarConsola(salida);
+    }
+
+    public String leerPalabraSecreta(String retador) {
+        if (retador == null || retador.isBlank()) {
+            throw new IllegalArgumentException("El nombre del retador no puede ser nulo ni estar vacío.");
+        }
+        if (!lecturaSinEco) {
+            salida.println("Aviso: entrada con eco visible. Asegúrate de que el adivinador no mire la pantalla.");
+        }
+        while (true) {
+            salida.print(retador.trim() + ", introduce la palabra secreta: ");
+            String linea = lectorPalabraOculta.get();
+            if (linea == null) {
+                return null;
+            }
+            limpiadorPantalla.run();
+            try {
+                return Partida.normalizarPalabra(linea);
+            } catch (IllegalArgumentException e) {
+                salida.println("Palabra inválida. Usa solo letras A-Z o Ñ sin espacios ni tildes.");
+            }
+        }
+    }
+
+    static void limpiarConsola(PrintStream salida) {
+        salida.print(SECUENCIA_LIMPIEZA_CONSOLA);
+        salida.flush();
     }
 
     public EstadoPartida jugarPartida(Partida partida) {
