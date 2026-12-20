@@ -254,7 +254,7 @@ class JuegoConsolaTest {
         Queue<String> palabras = new ArrayDeque<>(List.of("SOL", "MAR", "LUZ"));
         String entrada2P = "2\n"
                 + "s\no\nl\n"
-                + "a\nb\nc\nd\ne\nf\n"
+                + "x\nb\nc\nd\ne\nf\n"
                 + "l\nu\nz\n";
         ByteArrayOutputStream buffer2P = new ByteArrayOutputStream();
         JuegoConsola juego2P = new JuegoConsola(

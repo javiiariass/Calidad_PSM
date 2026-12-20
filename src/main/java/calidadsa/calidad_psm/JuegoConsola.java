@@ -89,6 +89,56 @@ public class JuegoConsola {
         salida.flush();
     }
 
+    public void ejecutarMenu(BancoPalabras banco) {
+        if (banco == null) {
+            throw new IllegalArgumentException("El banco de palabras no puede ser nulo.");
+        }
+        salida.println("=== Ahorcado ===");
+        salida.println("1. Un jugador (contra el sistema)");
+        salida.println("2. Dos jugadores (al mejor de 5)");
+        salida.print("Elige una opción: ");
+        while (entrada.hasNextLine()) {
+            String opcion = entrada.nextLine().trim();
+            if ("1".equals(opcion)) {
+                jugarPartida(new Partida(banco.seleccionarPalabra()));
+                return;
+            }
+            if ("2".equals(opcion)) {
+                jugarCompeticion(new Competicion());
+                return;
+            }
+            salida.println("Opción inválida. Elige 1 o 2.");
+            salida.print("Elige una opción: ");
+        }
+    }
+
+    public String jugarCompeticion(Competicion competicion) {
+        if (competicion == null) {
+            throw new IllegalArgumentException("La competición no puede ser nula.");
+        }
+        while (!competicion.estaTerminada()) {
+            salida.println("=== Ronda " + competicion.getNumeroRonda() + "/" + Competicion.MAX_PARTIDAS + " ===");
+            salida.println("Marcador: " + competicion.getJugador1() + " " + competicion.getPuntosJugador1()
+                    + " - " + competicion.getPuntosJugador2() + " " + competicion.getJugador2());
+            salida.println("Propone palabra: " + competicion.getJugadorRetador()
+                    + " | Adivina: " + competicion.getJugadorAdivinador());
+            String palabraSecreta = leerPalabraSecreta(competicion.getJugadorRetador());
+            if (palabraSecreta == null) {
+                return null;
+            }
+            EstadoPartida resultado = jugarPartida(new Partida(palabraSecreta));
+            if (resultado == EstadoPartida.EN_CURSO) {
+                return null;
+            }
+            competicion.registrarResultadoPartida(resultado);
+        }
+        salida.println("=== Fin de la competición ===");
+        salida.println("Marcador final: " + competicion.getJugador1() + " " + competicion.getPuntosJugador1()
+                + " - " + competicion.getPuntosJugador2() + " " + competicion.getJugador2());
+        salida.println("Ganador de la competición: " + competicion.getGanador());
+        return competicion.getGanador();
+    }
+
     public EstadoPartida jugarPartida(Partida partida) {
         if (partida == null) {
             throw new IllegalArgumentException("La partida no puede ser nula.");

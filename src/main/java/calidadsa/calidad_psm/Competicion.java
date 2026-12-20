@@ -9,6 +9,8 @@ public class Competicion {
 
     private final String jugador1;
     private final String jugador2;
+    private int puntosJugador1;
+    private int puntosJugador2;
     private int rondaActual;
 
     public Competicion() {
@@ -21,6 +23,8 @@ public class Competicion {
         if (this.jugador1.toLowerCase(Locale.ROOT).equals(this.jugador2.toLowerCase(Locale.ROOT))) {
             throw new IllegalArgumentException("Los dos jugadores deben tener nombres distintos.");
         }
+        this.puntosJugador1 = 0;
+        this.puntosJugador2 = 0;
         this.rondaActual = 1;
     }
 
@@ -43,6 +47,18 @@ public class Competicion {
         return rondaActual;
     }
 
+    public int getPartidasJugadas() {
+        return puntosJugador1 + puntosJugador2;
+    }
+
+    public int getPuntosJugador1() {
+        return puntosJugador1;
+    }
+
+    public int getPuntosJugador2() {
+        return puntosJugador2;
+    }
+
     public String getJugadorRetador() {
         return esTurnoRetadorJugador1() ? jugador1 : jugador2;
     }
@@ -51,12 +67,46 @@ public class Competicion {
         return esTurnoRetadorJugador1() ? jugador2 : jugador1;
     }
 
+    public void registrarResultadoPartida(EstadoPartida resultado) {
+        if (estaTerminada()) {
+            throw new IllegalStateException("La competición ya ha finalizado.");
+        }
+        if (resultado == null || resultado == EstadoPartida.EN_CURSO) {
+            throw new IllegalArgumentException("El resultado de la partida debe ser GANADA o PERDIDA.");
+        }
+        boolean puntuaJugador1 = esTurnoRetadorJugador1()
+                ? resultado == EstadoPartida.PERDIDA
+                : resultado == EstadoPartida.GANADA;
+        if (puntuaJugador1) {
+            puntosJugador1++;
+        } else {
+            puntosJugador2++;
+        }
+        if (!estaTerminada()) {
+            avanzarRonda();
+        }
+    }
+
+    public boolean estaTerminada() {
+        return puntosJugador1 >= VICTORIAS_PARA_GANAR || puntosJugador2 >= VICTORIAS_PARA_GANAR;
+    }
+
+    public String getGanador() {
+        if (puntosJugador1 >= VICTORIAS_PARA_GANAR) {
+            return jugador1;
+        }
+        if (puntosJugador2 >= VICTORIAS_PARA_GANAR) {
+            return jugador2;
+        }
+        return null;
+    }
+
     private boolean esTurnoRetadorJugador1() {
         return rondaActual % 2 != 0;
     }
 
     void avanzarRonda() {
-        if (rondaActual >= MAX_PARTIDAS) {
+        if (estaTerminada() || rondaActual >= MAX_PARTIDAS) {
             throw new IllegalStateException("No se pueden superar las " + MAX_PARTIDAS + " rondas.");
         }
         rondaActual++;
