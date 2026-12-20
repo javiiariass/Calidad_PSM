@@ -75,4 +75,23 @@ class JuegoConsolaTest {
         JuegoConsola juego = new JuegoConsola(scanner, salida);
         assertThrows(IllegalArgumentException.class, () -> juego.jugarPartida(null));
     }
+
+    @Test
+    void muestraAvisoYLetrasProbadasSinConsumirIntentoAlRepetirLetra() {
+        String input = "z\nZ\ns\nS\no\nl\n";
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        JuegoConsola juego = new JuegoConsola(
+                new Scanner(input),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8)
+        );
+        Partida partida = new Partida("SOL");
+
+        EstadoPartida estado = juego.jugarPartida(partida);
+        String salida = buffer.toString(StandardCharsets.UTF_8);
+
+        assertEquals(EstadoPartida.GANADA, estado);
+        assertEquals(1, partida.getIntentosFallidos());
+        assertTrue(salida.contains("Letra ya introducida. No consume intento."));
+        assertTrue(salida.contains("Letras probadas: Z, S"));
+    }
 }
