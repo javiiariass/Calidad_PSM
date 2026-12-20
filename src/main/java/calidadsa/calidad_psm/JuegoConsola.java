@@ -117,11 +117,7 @@ public class JuegoConsola {
             throw new IllegalArgumentException("La competición no puede ser nula.");
         }
         while (!competicion.estaTerminada()) {
-            salida.println("=== Ronda " + competicion.getNumeroRonda() + "/" + Competicion.MAX_PARTIDAS + " ===");
-            salida.println("Marcador: " + competicion.getJugador1() + " " + competicion.getPuntosJugador1()
-                    + " - " + competicion.getPuntosJugador2() + " " + competicion.getJugador2());
-            salida.println("Propone palabra: " + competicion.getJugadorRetador()
-                    + " | Adivina: " + competicion.getJugadorAdivinador());
+            mostrarCabeceraRonda(competicion);
             String palabraSecreta = leerPalabraSecreta(competicion.getJugadorRetador());
             if (palabraSecreta == null) {
                 return null;
@@ -132,11 +128,26 @@ public class JuegoConsola {
             }
             competicion.registrarResultadoPartida(resultado);
         }
-        salida.println("=== Fin de la competición ===");
-        salida.println("Marcador final: " + competicion.getJugador1() + " " + competicion.getPuntosJugador1()
-                + " - " + competicion.getPuntosJugador2() + " " + competicion.getJugador2());
-        salida.println("Ganador de la competición: " + competicion.getGanador());
+        mostrarResultadoCompeticion(competicion);
         return competicion.getGanador();
+    }
+
+    private void mostrarCabeceraRonda(Competicion competicion) {
+        salida.println("=== Ronda " + competicion.getNumeroRonda() + "/" + Competicion.MAX_PARTIDAS + " ===");
+        salida.println("Marcador: " + formatearMarcador(competicion));
+        salida.println("Propone palabra: " + competicion.getJugadorRetador()
+                + " | Adivina: " + competicion.getJugadorAdivinador());
+    }
+
+    private void mostrarResultadoCompeticion(Competicion competicion) {
+        salida.println("=== Fin de la competición ===");
+        salida.println("Marcador final: " + formatearMarcador(competicion));
+        salida.println("Ganador de la competición: " + competicion.getGanador());
+    }
+
+    private static String formatearMarcador(Competicion competicion) {
+        return competicion.getJugador1() + " " + competicion.getPuntosJugador1()
+                + " - " + competicion.getPuntosJugador2() + " " + competicion.getJugador2();
     }
 
     public EstadoPartida jugarPartida(Partida partida) {
